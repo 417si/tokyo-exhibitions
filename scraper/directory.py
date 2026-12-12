@@ -129,3 +129,70 @@ def scrape_artcommons(fx, v: dict, today: date, known: dict[str, dict], cache: d
             "description": "", "images": [], "source": "artcommons",
         })
     return items, new_venues
+
+
+_SUFFIX = re.compile(r"(展覧会|写真展|作品展|個展|二人展|グループ展|企画展|特別展|展示会|展|exhibition)$", re.I)
+
+
+def title_core(title: str) -> str:
+    t = norm_name(re.sub(r"[「」『』【】〈〉《》\"'“”]", "", title))
+    t = _SUFFIX.sub("", t)
+    return t[:8] if len(t) >= 2 else norm_name(title)
+
+
+def enrich_images(fx, items: list[dict], cache: dict, max_new: int = 120, verbose=False):
+    """アートコモンズの詳細ページにある「展覧会ホームページ」から公式画像を探す。
+
+    取りに行ったページの本文に展覧会名が含まれているときだけ採用する（別の展示の画像を誤って付けないため）。
+    結果は cache に保存し、次回からは取りに行かない。
+    """
+    from concurrent.futures import ThreadPoolExecutor
+
+    from .extract import extract_detail
+
+    store: dict = cache.setdefault("artcommons_images", {})
+    todo = [it for it in items if it["id"] not in store][:max_new]
+
+    def homepage_of(it):
+        try:
+            c, f, _ = fx.get(it["url"])
+            txt = _text(soupify(c, f))
+            m = re.search(r"展覧会ホームページ\s*(https?://[^\s　]+)", txt)
+            return m.group(1).rstrip("。、)）") if m else None
+        except Exception:  # noqa: BLE001
+            return None
+
+    def images_from(it, hp):
+        if not hp:
+            return []
+        try:
+            c, f, ctype = fx.get(hp, referer=it["url"])
+            if ctype and "html" not in ctype:
+                return []
+            s = soupify(c, f)
+            page_text = norm_name(" ".join([s.title.get_text() if s.title else "", _text(s)[:6000]]))
+            if title_core(it["title"]) not in page_text:
+                return []
+            return extract_detail(s, f, [], None).images
+        except Exception:  # noqa: BLE001
+            return []
+
+    # 詳細ページは同じサイトなので順番に、各館・ギャラリーのページは並行して取りに行く
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        futs = []
+        for it in todo:
+            hp = homepage_of(it)
+            futs.append((it, hp, pool.submit(images_from, it, hp)))
+        for it, hp, fut in futs:
+            store[it["id"]] = {"homepage": hp, "images": fut.result()}
+    found = 0
+    for it in items:
+        info = store.get(it["id"])
+        if info:
+            if info.get("images"):
+                it["images"] = info["images"]
+                found += 1
+            if info.get("homepage"):
+                it["homepage"] = info["homepage"]
+    if verbose or True:
+        print(f"  [artcommons] 画像 {found}/{len(items)}件（今回新たに調べたページ {len(todo)}件）")

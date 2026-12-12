@@ -19,7 +19,7 @@ from pathlib import Path
 import yaml
 
 from . import llm
-from .directory import norm_name, scrape_artcommons
+from .directory import enrich_images, norm_name, scrape_artcommons
 from .extract import _strip_chrome, _text, discover_links, extract_detail, links_from_feed, soupify
 from .fetch import Fetcher
 
@@ -35,59 +35,86 @@ def item_id(url: str, title: str) -> str:
     return hashlib.sha1(f"{url}|{title}".encode()).hexdigest()[:12]
 
 
+def _to_item(soup, url, v, names, hint, today, verbose=False):
+    d = extract_detail(soup, url, names, hint, today)
+    if (not d.start or not d.title) and llm.enabled():
+        got = llm.extract(_text(_strip_chrome(soup))[:6000], today)
+        if got:
+            d.title = d.title or got["title"]
+            d.start, d.end = got["start"], got["end"]
+    if not d.end or not d.title:
+        return None
+    start = d.start or d.end
+    if d.end < today or start > today + timedelta(days=400):
+        return None
+    if d.start and (d.end - d.start).days < 2 and not v.get("allow_short"):
+        return None  # 講演会などの単日イベントは除外
+    if verbose:
+        print(f"    + {d.start}〜{d.end} {d.title} [{len(d.images)} img]")
+    return {
+        "id": item_id(url, d.title), "title": d.title, "venue_id": v["id"],
+        "start": d.start.isoformat() if d.start else None, "end": d.end.isoformat(),
+        "url": url, "description": d.description, "images": d.images, "source": "scrape",
+    }
+
+
 def scrape_venue(fx: Fetcher, v: dict, today: date, verbose=False) -> list[dict]:
     render = bool(v.get("render"))
     names = [v["name"], *v.get("aliases", [])]
     limit = int(v.get("max_items", 12))
-    if v.get("feed"):
-        content, final, _ = fx.get(v["feed"])
-        hints = links_from_feed(content, final, limit)
-    else:
-        content, final, _ = fx.get(v["list_url"], render=render)
-        hints = discover_links(soupify(content, final), final, v.get("link_pattern"), limit * 2, today)
+    list_urls = v["list_url"] if isinstance(v.get("list_url"), list) else [v.get("list_url")]
     items = []
-    fetched = 0
-    for h in hints:
-        if fetched >= limit:
-            break
-        if h.end and h.end < today:  # 一覧の時点で終了済みとわかるものは取りに行かない
-            continue
+    errors = []
+    for list_url in ([v["feed"]] if v.get("feed") else list_urls):
         try:
-            body, durl, ctype = fx.get(h.url, render=render)
+            content, final, _ = fx.get(list_url, render=render)
         except Exception as e:  # noqa: BLE001
-            if verbose:
-                print(f"    ! {h.url}: {e}")
+            errors.append(e)
             continue
-        fetched += 1
-        if "html" not in ctype and ctype:
-            continue
-        soup = soupify(body, durl)
-        d = extract_detail(soup, durl, names, h, today)
-        if (not d.start or not d.title) and llm.enabled():
-            got = llm.extract(_text(_strip_chrome(soup))[:6000], today)
-            if got:
-                d.title = d.title or got["title"]
-                d.start, d.end = got["start"], got["end"]
-        if not d.end:
-            continue
-        start = d.start or d.end
-        if d.end < today or start > today + timedelta(days=400):
-            continue
-        if d.start and (d.end - d.start).days < 2 and not v.get("allow_short"):
-            continue  # 講演会などの単日イベントは除外
-        items.append({
-            "id": item_id(durl, d.title),
-            "title": d.title,
-            "venue_id": v["id"],
-            "start": d.start.isoformat() if d.start else None,
-            "end": d.end.isoformat(),
-            "url": durl,
-            "description": d.description,
-            "images": d.images,
-            "source": "scrape",
-        })
-        if verbose:
-            print(f"    + {d.start}〜{d.end} {d.title}")
+        if v.get("feed"):
+            hints = links_from_feed(content, final, limit)
+            lsoup = None
+        else:
+            lsoup = soupify(content, final)
+            hints = discover_links(lsoup, final, v.get("link_pattern"), limit * 2, today)
+            if not hints and not render and fx.browser_fallback:
+                # JavaScriptで一覧を描画するサイト → ブラウザで開き直す
+                try:
+                    content, final, _ = fx.render(list_url)
+                    lsoup = soupify(content, final)
+                    hints = discover_links(lsoup, final, v.get("link_pattern"), limit * 2, today)
+                    if verbose:
+                        print(f"    (browser) {len(hints)} links")
+                except Exception as e:  # noqa: BLE001
+                    if verbose:
+                        print(f"    ! browser {list_url}: {e}")
+        found = []
+        fetched = 0
+        for h in hints:
+            if fetched >= limit:
+                break
+            if h.end and h.end < today:  # 一覧の時点で終了済みとわかるものは取りに行かない
+                continue
+            try:
+                body, durl, ctype = fx.get(h.url, render=render, referer=final)
+            except Exception as e:  # noqa: BLE001
+                if verbose:
+                    print(f"    ! {h.url}: {e}")
+                continue
+            fetched += 1
+            if ctype and "html" not in ctype:
+                continue
+            it = _to_item(soupify(body, durl), durl, v, names, h, today, verbose)
+            if it:
+                found.append(it)
+        if not found and lsoup is not None:
+            # 一覧ページ自体が「開催中の展覧会」1件のページになっている館（サントリー・根津など）
+            it = _to_item(lsoup, final, v, names, None, today, verbose)
+            if it:
+                found.append(it)
+        items += found
+    if not items and errors and len(errors) == len(list_urls):
+        raise errors[0]
     # 同じ会場の複数展覧会で同じ画像 → サイト共通のOGP画像とみなして外す
     cnt = Counter(i["images"][0] for i in items if i["images"])
     for it in items:
@@ -140,6 +167,7 @@ def main(argv=None):
     ap.add_argument("--only", help="カンマ区切りの会場ID")
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--delay", type=float, default=2.0)
+    ap.add_argument("--no-browser", action="store_true", help="ヘッドレスブラウザでの再取得をしない")
     ap.add_argument("-v", "--verbose", action="store_true")
     a = ap.parse_args(argv)
 
@@ -151,7 +179,7 @@ def main(argv=None):
     venues = {v["id"]: v for v in vlist}
     state_path = Path(a.state)
     state = json.loads(state_path.read_text()) if state_path.exists() else {}
-    fx = Fetcher(delay=a.delay)
+    fx = Fetcher(delay=a.delay, browser_fallback=not a.no_browser)
     statuses: dict[str, dict] = {}
     results: dict[str, list] = {}
     found_venues: dict[str, dict] = state.get("found_venues", {})
@@ -162,6 +190,7 @@ def main(argv=None):
             if v.get("type") == "artcommons":
                 items, nv = scrape_artcommons(fx, v, today, {x["name"]: x for x in vlist if not x.get("type")}, state, a.verbose)
                 found_venues.update(nv)
+                enrich_images(fx, items, state, int(v.get("max_new_images", 120)), a.verbose)
             else:
                 items = scrape_venue(fx, v, today, a.verbose)
             return v, items, None, time.time() - t0

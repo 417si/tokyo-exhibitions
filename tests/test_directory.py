@@ -45,3 +45,29 @@ def test_area():
     assert area_from_address("東京都港区六本木6-6-9") == "六本木・青山・白金"
     assert area_from_address("東京都三鷹市下連雀") == "多摩"
     assert area_from_address("神奈川県横浜市西区") == "神奈川"
+
+
+def test_enrich_images_only_when_title_matches():
+    from scraper.directory import enrich_images
+
+    pages = {
+        "https://www.nact.jp/artcommons/user/detail/1": "<p>展覧会ホームページ https://ao.example.jp/show</p>",
+        "https://www.nact.jp/artcommons/user/detail/2": "<p>展覧会ホームページ https://other.example.jp/</p>",
+        "https://ao.example.jp/show": '<html><head><title>小さな個展 ひかり</title><meta property="og:image" content="https://ao.example.jp/flyer.jpg"></head><body><main>小さな個展 ひかり</main></body></html>',
+        "https://other.example.jp/": '<html><head><title>ギャラリー</title><meta property="og:image" content="https://other.example.jp/logo-top.jpg"></head><body>別の展示</body></html>',
+    }
+
+    class F:
+        def get(self, url, render=False, referer=None):
+            return pages[url].encode(), url, "text/html"
+
+    items = [
+        {"id": "a", "title": "小さな個展 ひかり", "url": "https://www.nact.jp/artcommons/user/detail/1", "images": []},
+        {"id": "b", "title": "まったく別の展", "url": "https://www.nact.jp/artcommons/user/detail/2", "images": []},
+    ]
+    cache = {}
+    enrich_images(F(), items, cache)
+    assert items[0]["images"] == ["https://ao.example.jp/flyer.jpg"]
+    assert items[0]["homepage"] == "https://ao.example.jp/show"
+    assert items[1]["images"] == []
+    assert set(cache["artcommons_images"]) == {"a", "b"}

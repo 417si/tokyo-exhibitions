@@ -19,7 +19,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
 
@@ -34,11 +34,8 @@ jobs:
       - name: テスト
         run: python -m pytest -q
 
-      - name: ヘッドレスブラウザ（render true の会場があるときだけ）
-        run: |
-          if grep -Eq "^\s*render:\s*true" config/venues.yaml; then
-            pip install playwright && python -m playwright install --with-deps chromium
-          fi
+      - name: ヘッドレスブラウザ（普通の取得で弾かれるサイト・JavaScriptで描くサイト用）
+        run: pip install playwright && python -m playwright install --with-deps chromium
 
       # 前回の取得結果と縮小画像を引き継ぐ（Actions のキャッシュは公開されません）
       - uses: actions/cache@v4

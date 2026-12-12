@@ -18,6 +18,7 @@ import io
 import json
 import os
 import shutil
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -63,20 +64,20 @@ def thumbnail(raw: bytes) -> bytes | None:
     return buf.getvalue()
 
 
-def fetch_thumb(fx: Fetcher, url: str, cache: Path) -> bytes | None:
+def fetch_thumb(fx: Fetcher, url: str, cache: Path, referer: str | None = None) -> bytes | None:
     h = hashlib.sha1(url.encode()).hexdigest()
     p = cache / f"{h}.jpg"
-    miss = cache / f"{h}.miss"
+    miss = cache / f"{h}.miss2"  # 取得に失敗した画像の記録（3日たったら再挑戦）
     if p.exists():
         return p.read_bytes()
-    if miss.exists():
+    if miss.exists() and time.time() - miss.stat().st_mtime < 3 * 86400:
         return None
     if url.startswith("file://") or not url.startswith("http"):
         src = Path(url.removeprefix("file://"))
         raw = (ROOT / src).read_bytes() if not src.is_absolute() else src.read_bytes()
     else:
         try:
-            raw, _, _ = fx.get(url)
+            raw, _, _ = fx.get(url, referer=referer)
         except Exception as e:  # noqa: BLE001
             print(f"  image failed: {url} ({e})")
             miss.write_text(str(e)[:200])
@@ -116,7 +117,7 @@ def main(argv=None):
 
         def resolve(item):
             for url in item.get("images", []):
-                t = fetch_thumb(fx, url, cache)
+                t = fetch_thumb(fx, url, cache, item.get("homepage") or item.get("url"))
                 if t:
                     iid = hashlib.sha1(url.encode()).hexdigest()[:16]
                     (out / "img" / f"{iid}.bin").write_bytes(encrypt(key, t))

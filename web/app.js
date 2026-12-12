@@ -44,6 +44,7 @@ const S = {
   view: "grid",
   cal: { y: 0, m: 0, mode: "month", day: null },
   favs: new Set(store.get("tep:fav", [])),
+  showNoImg: store.get("tep:noimg", false),
 };
 
 // ---------- 暗号 ----------
@@ -228,7 +229,10 @@ function posterHTML(it, { withBadge = true } = {}) {
     </div></div>`;
 }
 function renderGrid() {
-  const list = filtered();
+  const all = filtered();
+  const hideNoImg = S.meta.mode === "private" && !S.showNoImg;
+  const list = hideNoImg ? all.filter((it) => it.img) : all;
+  const hidden = all.length - list.length;
   $("#grid").innerHTML = list.map((it) => `
     <button class="card" data-id="${it.id}">
       ${posterHTML(it)}
@@ -238,6 +242,10 @@ function renderGrid() {
     </button>`).join("");
   $("#grid-empty").hidden = list.length > 0;
   $("#count").textContent = `${list.length}件の展覧会`;
+  const nb = $("#noimg-toggle");
+  nb.hidden = S.meta.mode !== "private";
+  nb.setAttribute("aria-pressed", S.showNoImg);
+  nb.textContent = S.showNoImg ? "画像のないものも表示中" : `画像のないもの ${hidden}件を表示`;
   hydrateImages($("#grid"));
 }
 
@@ -367,7 +375,7 @@ function openDetail(id) {
       <p class="left">${note}</p>
       ${it.description ? `<p class="desc">${esc(it.description)}</p>` : ""}
       <div class="actions">
-        ${(it.url || it._v.list_url || it._v.url) ? `<a class="primary" href="${esc(it.url || it._v.list_url || it._v.url)}" target="_blank" rel="noopener">公式ページ ↗</a>` : ""}
+        ${(it.homepage || it.url || it._v.list_url || it._v.url) ? `<a class="primary" href="${esc(it.homepage || it.url || it._v.list_url || it._v.url)}" target="_blank" rel="noopener">公式ページ ↗</a>` : ""}
         <a href="${map}" target="_blank" rel="noopener">地図 ↗</a>
         <button class="fav" aria-pressed="${fav}">${fav ? "♥ 行きたい" : "♡ 行きたい"}</button>
         <button class="ics" data-kind="last">最終日をカレンダーへ</button>
@@ -441,6 +449,7 @@ function bindUI() {
   $("#kind").onchange = (e) => { S.f.kind = e.target.value; render(); };
   $("#sort").onchange = (e) => { S.sort = e.target.value; render(); };
   $("#fav-toggle").onclick = () => { S.f.fav = !S.f.fav; render(); };
+  $("#noimg-toggle").onclick = () => { S.showNoImg = !S.showNoImg; store.set("tep:noimg", S.showNoImg); render(); };
   $("#areas").onclick = (e) => {
     const b = e.target.closest("[data-area]"); if (!b) return;
     const a = b.dataset.area; S.f.areas.has(a) ? S.f.areas.delete(a) : S.f.areas.add(a); render();

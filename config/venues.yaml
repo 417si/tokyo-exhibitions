@@ -20,13 +20,14 @@
   name: 東京国立博物館
   area: 上野・谷中
   kind: history
-  list_url: https://www.tnm.jp/modules/r_exhibition/index.php?controller=list
-  link_pattern: r_exhibition/index\.php\?controller=dtl
+  list_url: https://www.tnm.jp/
+  link_pattern: 'r_free_page/index\.php\?id=\d+|r_event/index\.php\?controller=dtl|r_exhibition/index\.php\?controller=dtl'
+  max_items: 15
 - id: nmwa
   name: 国立西洋美術館
   area: 上野・谷中
   kind: museum
-  list_url: https://www.nmwa.go.jp/jp/exhibitions/
+  list_url: [https://www.nmwa.go.jp/jp/exhibitions/current.html, https://www.nmwa.go.jp/jp/exhibitions/upcoming.html]
   link_pattern: /jp/exhibitions/\d{4}
 - id: tobikan
   name: 東京都美術館
@@ -43,7 +44,8 @@
   name: 国立科学博物館
   area: 上野・谷中
   kind: history
-  list_url: https://www.kahaku.go.jp/event/
+  list_url: https://www.kahaku.go.jp/
+  link_pattern: 'tenji-event/nid\d+|^https?://(?!www\.kahaku\.go\.jp)(?!twitter|x\.com|www\.facebook|www\.instagram|www\.youtube)[^/]+/?$'
 - id: geidai
   name: 東京藝術大学大学美術館
   area: 上野・谷中
@@ -69,6 +71,7 @@
   list_url: https://www.nact.jp/exhibition_kobo/
   max_items: 20
   allow_short: true
+  enabled: false
 - id: mori
   name: 森美術館
   area: 六本木・青山・白金
@@ -152,6 +155,7 @@
   area: 丸の内・銀座・竹橋
   kind: design
   list_url: https://g8gallery.jp/
+  enabled: false
 - id: pola-annex
   name: ポーラ ミュージアム アネックス
   area: 丸の内・銀座・竹橋
@@ -179,6 +183,7 @@
   area: 丸の内・銀座・竹橋
   kind: museum
   list_url: https://www.momat.go.jp/exhibitions
+  link_pattern: '/exhibitions/[\w-]+$'
 - id: nfaj
   name: 国立映画アーカイブ
   area: 丸の内・銀座・竹橋
@@ -188,7 +193,7 @@
   name: 永青文庫
   area: 文京・池袋
   kind: museum
-  list_url: https://www.eiseibunko.com/exhibition/
+  list_url: https://www.eiseibunko.com/exhibition.html
 - id: toyo-bunko
   name: 東洋文庫ミュージアム
   area: 文京・池袋
@@ -206,6 +211,7 @@
   area: 清澄白河・両国
   kind: museum
   list_url: https://www.mot-art-museum.jp/exhibitions/
+  link_pattern: '/exhibitions/[\w-]+/$'
 - id: hokusai
   name: すみだ北斎美術館
   area: 清澄白河・両国
@@ -227,7 +233,7 @@
   name: 根津美術館
   area: 六本木・青山・白金
   kind: museum
-  list_url: https://www.nezu-muse.or.jp/jp/exhibition/
+  list_url: [https://www.nezu-muse.or.jp/jp/exhibitions/current/, https://www.nezu-muse.or.jp/jp/exhibitions/next/]
 - id: ota
   name: 太田記念美術館
   area: 渋谷・表参道
@@ -257,7 +263,7 @@
   name: GYRE GALLERY
   area: 渋谷・表参道
   kind: gallery
-  list_url: https://gyre-omotesando.com/artandgallery/
+  list_url: https://gyre-omotesando.com/
 - id: bug
   name: BUG
   area: 丸の内・銀座・竹橋
@@ -311,7 +317,8 @@
   name: SCAI THE BATHHOUSE
   area: 上野・谷中
   kind: gallery
-  list_url: https://www.scaithebathhouse.com/ja/exhibitions/
+  list_url: https://www.scaithebathhouse.com/ja/
+  link_pattern: '/ja/exhibitions/\d{4}/'
 
 # ---------------- 世田谷・杉並・練馬 ----------------
 - id: setagaya
@@ -365,7 +372,8 @@
   name: 東京富士美術館
   area: 多摩
   kind: museum
-  list_url: https://www.fujibi.or.jp/exhibitions/
+  list_url: https://www.fujibi.or.jp/
+  link_pattern: '/exhibitions/\d+/'
 
 # ---------------- 神奈川 ----------------
 - id: yokohama
@@ -387,7 +395,7 @@
   name: 横須賀美術館
   area: 神奈川
   kind: museum
-  list_url: https://www.yokosuka-moa.jp/exhibit/
+  list_url: https://www.yokosuka-moa.jp/
 
 # ---------------- 埼玉・千葉 ----------------
 - id: momas
@@ -425,3 +433,4 @@
   list_url: https://www.nact.jp/artcommons/user/search?prefectures=13
   max_pages: 12          # 1ページ50件・開幕日の新しい順
   max_new_venues: 40     # 1回の実行で住所を調べる新しい会場の上限
+  max_new_images: 150

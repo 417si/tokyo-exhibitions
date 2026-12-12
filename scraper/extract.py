@@ -247,6 +247,14 @@ def extract_detail(soup: BeautifulSoup, url: str, venue_names: list[str],
             continue
         label = " ".join([src, im.get("alt", ""), " ".join(im.get("class", []))])
         content_imgs.append((bool(POSTER_IMG.search(label)) or (d.title and d.title[:6] in im.get("alt", "")), src))
+    # CSS の背景画像として置かれたキービジュアル（style="background-image:url(...)"）
+    for el in body.select("[style*=background]")[:20]:
+        m = re.search(r"url\(\s*['\"]?([^'\")]+)", el.get("style", ""))
+        if m and not m.group(1).startswith("data:"):
+            src = urljoin(url, m.group(1))
+            if not BAD_IMG.search(src):
+                label = src + " " + " ".join(el.get("class", []))
+                content_imgs.append((bool(POSTER_IMG.search(label)), src))
     imgs += [s for p, s in content_imgs if p]
     for ev in events:
         im = ev.get("image")
