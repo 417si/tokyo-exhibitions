@@ -276,6 +276,12 @@ def main(argv=None):
     Path(a.out).write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     state_path.parent.mkdir(parents=True, exist_ok=True)
     state_path.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+    missing = [i for i in all_items if not i.get("images")]
+    if missing:
+        print(f"\n--- 画像が見つからなかった展覧会 {len(missing)}件 ---")
+        for i in missing:
+            vn = venues.get(i["venue_id"], {}).get("name", "")
+            print(f"NOIMG\t{i['title']}\t{vn}\t{i.get('homepage') or i.get('url') or ''}")
     ok = sum(1 for s in statuses.values() if s["ok"] and s["count"])
     print(f"\n完了: {len(all_items)}件 / 取得できた会場 {ok}/{len(vlist)}")
     return 0
