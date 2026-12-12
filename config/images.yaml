@@ -1,0 +1,8 @@
+# 自動では見つからなかった展覧会の公式画像を手で指定するファイル。
+# title（展覧会名）か url（展覧会ページ）で展覧会を指定し、image に公式サイト上の画像URLを書きます。
+# page を書くと「公式ページ」のリンク先もそのURLになります。
+#
+# - title: 国宝 雪松図と四季
+#   image: https://www.mitsui-museum.jp/xxx/poster.jpg
+#   page: https://www.mitsui-museum.jp/exhibition/xxx.html
+[]

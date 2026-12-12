@@ -22,6 +22,7 @@ from . import llm
 from .directory import enrich_images, norm_name, scrape_artcommons
 from .extract import _strip_chrome, _text, discover_links, extract_detail, links_from_feed, soupify
 from .fetch import Fetcher
+from .images_fill import apply_overrides, fill_missing
 
 JST = timezone(timedelta(hours=9))
 ROOT = Path(__file__).resolve().parent.parent
@@ -167,6 +168,8 @@ def main(argv=None):
     ap.add_argument("--only", help="カンマ区切りの会場ID")
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--delay", type=float, default=2.0)
+    ap.add_argument("--no-fill", action="store_true", help="画像の補完をしない")
+    ap.add_argument("--fill-limit", type=int, default=150)
     ap.add_argument("--no-browser", action="store_true", help="ヘッドレスブラウザでの再取得をしない")
     ap.add_argument("-v", "--verbose", action="store_true")
     a = ap.parse_args(argv)
@@ -212,7 +215,6 @@ def main(argv=None):
         outcomes.append(run_one(v))
         v, items, err, sec = outcomes[-1]
         print(f"[{v['id']}] (render) {'ERROR ' + err if err else str(len(items)) + '件'} ({sec:.0f}s)", flush=True)
-    fx.close()
 
     for v, items, err, _ in outcomes:
         prev = [i for i in state.get(v["id"], []) if i["end"] >= today.isoformat()]
@@ -249,6 +251,9 @@ def main(argv=None):
         seen |= keys
         merged.append(it)
     all_items = sorted(merged, key=lambda i: (i["end"], i["title"]))
+    apply_overrides(all_items, ROOT / "config/images.yaml")
+    if not a.no_fill:
+        fill_missing(fx, all_items, venues, state, a.fill_limit)
     used = {i["venue_id"] for i in all_items}
 
     def vout(v):
@@ -266,6 +271,7 @@ def main(argv=None):
         "sources": [{"id": s, "name": venues[s]["name"]} | statuses.get(s, {}) for s in sources],
         "items": all_items,
     }
+    fx.close()
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     state_path.parent.mkdir(parents=True, exist_ok=True)
