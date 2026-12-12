@@ -1,0 +1,31 @@
+# 初期データ（2026年12月12日時点で手動リサーチ）。
+# その会場の自動取得が0件だったときだけ表示されます。自動取得が動けば自然に使われなくなります。
+- {venue_id: mitsui, title: "国宝 雪松図と四季", start: 2026-12-12, end: 2027-01-30}
+- {venue_id: ota, title: "あなたの知らない浮世絵師たち", start: 2026-12-12, end: 2027-01-17}
+- {venue_id: ota, title: "遊郭の美術史", start: 2027-01-26, end: 2027-03-28}
+- {venue_id: suntory, title: "法華経の美術――つくるとは、願うこと", start: 2026-12-12, end: 2027-02-07}
+- {venue_id: operacity, title: "種と根っこ ─ 都市の耕し方", start: 2026-10-17, end: 2026-12-20}
+- {venue_id: operacity, title: "カイ・フランク展 時代を超えるフィンランド・デザイン", start: 2027-01-16, end: 2027-03-22}
+- {venue_id: touken, title: "虎徹と助広", start: 2026-10-24, end: 2026-12-20}
+- {venue_id: toguri, title: "めぐってたのしい 佐賀・長崎のやきもの展", start: 2026-10-07, end: 2026-12-20}
+- {venue_id: nact, title: "ルーヴル美術館展 ルネサンス", start: 2026-09-09, end: 2026-12-13}
+- {venue_id: nezu, title: "彫る漆", start: 2026-12-05, end: 2027-01-17}
+- {venue_id: artizon, title: "エトランゼたち —洋画家たちのヨーロッパ体験", start: 2026-10-24, end: 2027-01-31}
+- {venue_id: artizon, title: "ジャム・セッション 石橋財団コレクション×藤井光 Whose Light? —だれのひかりか", start: 2026-10-24, end: 2027-01-31}
+- {venue_id: momat, title: "竹久夢二 時代を創る表現者", start: 2026-10-23, end: 2027-01-11}
+- {venue_id: mot, title: "共時的星叢―時を共にした星たち 越境する芸術のまなざし", start: 2026-09-05, end: 2026-12-13}
+- {venue_id: setagaya, title: "銅版画家・駒井哲郎 掌上にひろがる星座のように", start: 2026-11-28, end: 2027-01-31}
+- {venue_id: setabun, title: "没後30年 宇野千代展", start: 2026-09-26, end: 2027-03-28}
+- {venue_id: fuji-art, title: "わたしたちのルノワール", start: 2027-01-26, end: 2027-03-28}
+- {venue_id: hachioji-yume, title: "特別展 ムットーニワールド からくりシアターⅥ", start: 2026-11-14, end: 2027-01-11}
+- {venue_id: seikado, title: "THE MASKS 仮面に魅せられた人々", start: 2026-11-21, end: 2027-01-17}
+- {venue_id: tobikan, title: "オルセー美術館所蔵 いまを生きる歓び", start: 2026-11-14, end: 2027-03-28}
+- {venue_id: tobikan, title: "東京都美術館開館100周年記念 はじまりをひらく 東京都美術館の100年", start: 2026-11-19, end: 2027-01-11}
+- {venue_id: tnm, title: "ファイナルファンタジー40周年記念展「終わりなきファンタジーの世界」", start: 2027-01-08, end: 2027-04-04}
+- {venue_id: tnm, title: "特別展「源氏物語 王朝のかがやき」", start: 2027-01-19, end: 2027-03-14}
+- {venue_id: ueno-royal, title: "シンシナティ美術館展 ～アメリカに渡ったヨーロッパの至宝～", start: 2026-10-10, end: 2027-01-10}
+- {venue_id: kahaku, title: "特別展「恐竜博2027」", start: 2027-03-13, end: 2027-06-13}
+- {venue_id: mimt, title: "フォンタネージ ─ イタリアの光・心の風景", start: 2026-10-17, end: 2027-01-24}
+- {venue_id: teien, title: "マリメッコ展 模様のちから", start: 2026-10-03, end: 2026-12-20}
+- {venue_id: sompo, title: "開館50周年記念 アルベール・マルケ展", start: 2026-09-22, end: 2026-12-13}
+- {venue_id: station-gallery, title: "ニコライ・アストルップ", start: 2026-11-21, end: 2027-01-31}

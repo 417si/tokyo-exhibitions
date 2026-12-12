@@ -1,0 +1,73 @@
+name: 展覧会情報を更新
+
+on:
+  schedule:
+    - cron: "37 19 * * *"   # 毎日 4:37（日本時間）
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: ライブラリをインストール
+        run: pip install -r requirements.txt
+
+      - name: テスト
+        run: python -m pytest -q
+
+      - name: ヘッドレスブラウザ（render true の会場があるときだけ）
+        run: |
+          if grep -Eq "^\s*render:\s*true" config/venues.yaml; then
+            pip install playwright && python -m playwright install --with-deps chromium
+          fi
+
+      # 前回の取得結果と縮小画像を引き継ぐ（Actions のキャッシュは公開されません）
+      - uses: actions/cache@v4
+        with:
+          path: cache
+          key: scrape-${{ github.run_id }}
+          restore-keys: scrape-
+
+      - name: 展覧会情報を収集
+        run: python -m scraper.run
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+
+      - name: サイトを生成（SITE_PASSWORD があれば暗号化）
+        run: python -m scraper.build
+        env:
+          SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

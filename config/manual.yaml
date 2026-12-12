@@ -1,0 +1,21 @@
+# 自動収集で拾えない展覧会を手で追加するファイル（ここに書いたものが最優先で表示されます）。
+#
+# 既存の会場なら venue_id を、リストにない会場なら venue / area / kind を書きます。
+# image に画像URLを書くと、限定公開モードでポスターとして表示されます（公開モードでは表示しません）。
+#
+# - title: 〇〇展
+#   venue_id: tobikan
+#   start: 2027-01-10
+#   end: 2027-03-01
+#   url: https://example.jp/exhibition/xxx
+#
+# - title: 小さな個展
+#   venue: ギャラリー〇〇
+#   area: 渋谷・表参道
+#   kind: gallery
+#   start: 2026-12-01
+#   end: 2026-12-20
+#   url: https://example.jp/
+#   image: https://example.jp/flyer.jpg
+#   note: 作家在廊日 12/5・12/12
+[]

@@ -1,0 +1,427 @@
+# 巡回する会場のリスト。
+#
+#   id:            英数字の識別子（重複しないように）
+#   name:          会場名
+#   area:          サイト上の絞り込みに使うエリア名
+#   kind:          museum（美術館）/ history（博物館・資料館）/ gallery（ギャラリー）/ design（デザイン・写真）
+#   list_url:      展覧会の一覧が載っているページ
+#   link_pattern:  （任意）詳細ページのURLに含まれる正規表現。自動判定がうまくいかない会場で指定
+#   render: true   （任意）JavaScriptで描画されるサイト。ヘッドレスブラウザで取得します（遅い）
+#   feed:          （任意）RSS/Atom のURL。あればこちらから詳細ページを辿ります
+#   max_items:     （任意）1会場で取りに行く詳細ページの上限（既定 12）
+#   allow_short:   （任意）会期が2日以下の展示も残す
+#   enabled: false （任意）一時的に止める
+#
+# 会場ごとの取得結果はサイトの「会場」タブで確認できます。0件やエラーの会場は
+# list_url / link_pattern を見直すか、config/manual.yaml に手で追加してください。
+
+# ---------------- 上野 ----------------
+- id: tnm
+  name: 東京国立博物館
+  area: 上野・谷中
+  kind: history
+  list_url: https://www.tnm.jp/modules/r_exhibition/index.php?controller=list
+  link_pattern: r_exhibition/index\.php\?controller=dtl
+- id: nmwa
+  name: 国立西洋美術館
+  area: 上野・谷中
+  kind: museum
+  list_url: https://www.nmwa.go.jp/jp/exhibitions/
+  link_pattern: /jp/exhibitions/\d{4}
+- id: tobikan
+  name: 東京都美術館
+  area: 上野・谷中
+  kind: museum
+  list_url: https://www.tobikan.jp/exhibition/
+  max_items: 20
+- id: ueno-royal
+  name: 上野の森美術館
+  area: 上野・谷中
+  kind: museum
+  list_url: https://www.ueno-mori.org/exhibitions/
+- id: kahaku
+  name: 国立科学博物館
+  area: 上野・谷中
+  kind: history
+  list_url: https://www.kahaku.go.jp/event/
+- id: geidai
+  name: 東京藝術大学大学美術館
+  area: 上野・谷中
+  kind: museum
+  list_url: https://museum.geidai.ac.jp/exhibit/
+- id: yayoi
+  name: 弥生美術館・竹久夢二美術館
+  area: 上野・谷中
+  kind: museum
+  list_url: https://www.yayoi-yumeji-museum.jp/exhibition/
+
+# ---------------- 六本木・乃木坂 ----------------
+- id: nact
+  name: 国立新美術館
+  area: 六本木・青山・白金
+  kind: museum
+  list_url: https://www.nact.jp/exhibition_special/
+- id: nact-kobo
+  name: 国立新美術館（公募展）
+  aliases: [国立新美術館]
+  area: 六本木・青山・白金
+  kind: museum
+  list_url: https://www.nact.jp/exhibition_kobo/
+  max_items: 20
+  allow_short: true
+- id: mori
+  name: 森美術館
+  area: 六本木・青山・白金
+  kind: museum
+  list_url: https://www.mori.art.museum/jp/exhibitions/
+- id: suntory
+  name: サントリー美術館
+  area: 六本木・青山・白金
+  kind: museum
+  list_url: https://www.suntory.co.jp/sma/exhibition/
+- id: 2121
+  name: 21_21 DESIGN SIGHT
+  area: 六本木・青山・白金
+  kind: design
+  list_url: https://www.2121designsight.jp/program/
+- id: designhub
+  name: 東京ミッドタウン・デザインハブ
+  area: 六本木・青山・白金
+  kind: design
+  list_url: https://designhub.jp/exhibitions/
+- id: izumiya
+  name: 泉屋博古館東京
+  area: 六本木・青山・白金
+  kind: museum
+  list_url: https://sen-oku.or.jp/tokyo/program/
+- id: okura
+  name: 大倉集古館
+  area: 六本木・青山・白金
+  kind: museum
+  list_url: https://www.shukokan.org/exhibition/
+- id: tomo
+  name: 菊池寛実記念 智美術館
+  area: 六本木・青山・白金
+  kind: museum
+  list_url: https://www.musee-tomo.or.jp/exhibition/
+- id: tokyonode
+  name: TOKYO NODE
+  area: 六本木・青山・白金
+  kind: gallery
+  list_url: https://www.tokyonode.jp/sp/
+  render: true
+
+# ---------------- 銀座・丸の内・日本橋・京橋 ----------------
+- id: mimt
+  name: 三菱一号館美術館
+  area: 丸の内・銀座・竹橋
+  kind: museum
+  list_url: https://mimt.jp/ex/
+- id: artizon
+  name: アーティゾン美術館
+  area: 丸の内・銀座・竹橋
+  kind: museum
+  list_url: https://www.artizon.museum/exhibition/
+- id: station-gallery
+  name: 東京ステーションギャラリー
+  area: 丸の内・銀座・竹橋
+  kind: museum
+  list_url: https://www.ejrcf.or.jp/gallery/
+- id: seikado
+  name: 静嘉堂@丸の内
+  area: 丸の内・銀座・竹橋
+  kind: museum
+  list_url: https://www.seikado.or.jp/exhibition/
+- id: mitsui
+  name: 三井記念美術館
+  area: 丸の内・銀座・竹橋
+  kind: museum
+  list_url: https://www.mitsui-museum.jp/exhibition/
+- id: shiseido
+  name: 資生堂ギャラリー
+  area: 丸の内・銀座・竹橋
+  kind: gallery
+  list_url: https://gallery.shiseido.com/jp/exhibition/
+- id: ggg
+  name: ギンザ・グラフィック・ギャラリー
+  area: 丸の内・銀座・竹橋
+  kind: design
+  list_url: https://www.dnpfcp.jp/gallery/ggg/
+- id: g8
+  name: クリエイションギャラリーG8
+  area: 丸の内・銀座・竹橋
+  kind: design
+  list_url: https://g8gallery.jp/
+- id: pola-annex
+  name: ポーラ ミュージアム アネックス
+  area: 丸の内・銀座・竹橋
+  kind: gallery
+  list_url: https://www.po-holdings.co.jp/m-annex/
+- id: atelier-muji
+  name: ATELIER MUJI GINZA
+  area: 丸の内・銀座・竹橋
+  kind: design
+  list_url: https://atelier.muji.com/jp/exhibition/
+- id: panasonic
+  name: パナソニック汐留美術館
+  area: 丸の内・銀座・竹橋
+  kind: museum
+  list_url: https://panasonic.co.jp/ew/museum/exhibition/
+- id: printing
+  name: 印刷博物館
+  area: 文京・池袋
+  kind: history
+  list_url: https://www.printing-museum.org/collection/exhibition/
+
+# ---------------- 竹橋・神保町・文京 ----------------
+- id: momat
+  name: 東京国立近代美術館
+  area: 丸の内・銀座・竹橋
+  kind: museum
+  list_url: https://www.momat.go.jp/exhibitions
+- id: nfaj
+  name: 国立映画アーカイブ
+  area: 丸の内・銀座・竹橋
+  kind: history
+  list_url: https://www.nfaj.go.jp/exhibition/
+- id: eisei
+  name: 永青文庫
+  area: 文京・池袋
+  kind: museum
+  list_url: https://www.eiseibunko.com/exhibition/
+- id: toyo-bunko
+  name: 東洋文庫ミュージアム
+  area: 文京・池袋
+  kind: history
+  list_url: https://toyo-bunko.or.jp/museum/
+- id: edo-tokyo
+  name: 東京都江戸東京博物館
+  area: 清澄白河・両国
+  kind: history
+  list_url: https://www.edo-tokyo-museum.or.jp/exhibition/
+
+# ---------------- 清澄白河・両国・東 ----------------
+- id: mot
+  name: 東京都現代美術館
+  area: 清澄白河・両国
+  kind: museum
+  list_url: https://www.mot-art-museum.jp/exhibitions/
+- id: hokusai
+  name: すみだ北斎美術館
+  area: 清澄白河・両国
+  kind: museum
+  list_url: https://hokusai-museum.jp/modules/Exhibition/
+- id: tokas
+  name: トーキョーアーツアンドスペース本郷
+  area: 文京・池袋
+  kind: gallery
+  list_url: https://www.tokyoartsandspace.jp/archive/exhibition/
+- id: what
+  name: WHAT MUSEUM
+  area: 恵比寿・目黒・品川
+  kind: museum
+  list_url: https://what.warehouseofart.org/exhibitions/
+
+# ---------------- 渋谷・表参道・青山 ----------------
+- id: nezu
+  name: 根津美術館
+  area: 六本木・青山・白金
+  kind: museum
+  list_url: https://www.nezu-muse.or.jp/jp/exhibition/
+- id: ota
+  name: 太田記念美術館
+  area: 渋谷・表参道
+  kind: museum
+  list_url: https://www.ukiyoe-ota-muse.jp/exhibition/
+- id: shoto
+  name: 渋谷区立松濤美術館
+  area: 渋谷・表参道
+  kind: museum
+  list_url: https://shoto-museum.jp/exhibitions/
+- id: watarium
+  name: ワタリウム美術館
+  area: 渋谷・表参道
+  kind: museum
+  list_url: http://www.watarium.co.jp/jp/exhibition/
+- id: yamatane
+  name: 山種美術館
+  area: 渋谷・表参道
+  kind: museum
+  list_url: https://www.yamatane-museum.jp/exh/
+- id: inclusion
+  name: 東京都渋谷公園通りギャラリー
+  area: 渋谷・表参道
+  kind: gallery
+  list_url: https://inclusion-art.jp/archive/
+- id: gyre
+  name: GYRE GALLERY
+  area: 渋谷・表参道
+  kind: gallery
+  list_url: https://gyre-omotesando.com/artandgallery/
+- id: bug
+  name: BUG
+  area: 丸の内・銀座・竹橋
+  kind: gallery
+  list_url: https://bug.art/exhibition/
+- id: mingeikan
+  name: 日本民藝館
+  area: 恵比寿・目黒・品川
+  kind: museum
+  list_url: https://mingeikan.or.jp/exhibition/
+
+# ---------------- 新宿・初台 ----------------
+- id: sompo
+  name: SOMPO美術館
+  area: 新宿・初台
+  kind: museum
+  list_url: https://www.sompo-museum.org/exhibitions/
+- id: operacity
+  name: 東京オペラシティ アートギャラリー
+  area: 新宿・初台
+  kind: museum
+  list_url: https://www.operacity.jp/ag/exh/
+- id: ntticc
+  name: NTTインターコミュニケーション・センター [ICC]
+  area: 新宿・初台
+  kind: museum
+  list_url: https://www.ntticc.or.jp/ja/exhibitions/
+
+# ---------------- 恵比寿・目黒・白金 ----------------
+- id: topmuseum
+  name: 東京都写真美術館
+  area: 恵比寿・目黒・品川
+  kind: design
+  list_url: https://topmuseum.jp/contents/exhibition/index.html
+- id: teien
+  name: 東京都庭園美術館
+  area: 恵比寿・目黒・品川
+  kind: museum
+  list_url: https://www.teien-art-museum.ne.jp/exhibition/
+- id: mmat
+  name: 目黒区美術館
+  area: 恵比寿・目黒・品川
+  kind: museum
+  list_url: https://mmat.jp/exhibition/
+- id: pgi
+  name: PGI
+  area: 恵比寿・目黒・品川
+  kind: design
+  list_url: https://www.pgi.ac/exhibitions/
+- id: scai
+  name: SCAI THE BATHHOUSE
+  area: 上野・谷中
+  kind: gallery
+  list_url: https://www.scaithebathhouse.com/ja/exhibitions/
+
+# ---------------- 世田谷・杉並・練馬 ----------------
+- id: setagaya
+  name: 世田谷美術館
+  area: 世田谷・杉並・練馬
+  kind: museum
+  list_url: https://www.setagayaartmuseum.or.jp/exhibition/
+- id: setabun
+  name: 世田谷文学館
+  area: 世田谷・杉並・練馬
+  kind: history
+  list_url: https://www.setabun.or.jp/exhibition/
+- id: nerima
+  name: 練馬区立美術館
+  area: 世田谷・杉並・練馬
+  kind: museum
+  list_url: https://www.neribun.or.jp/museum/
+- id: itabashi
+  name: 板橋区立美術館
+  area: 世田谷・杉並・練馬
+  kind: museum
+  list_url: https://www.itabashiartmuseum.jp/exhibition/
+- id: chihiro
+  name: ちひろ美術館・東京
+  area: 世田谷・杉並・練馬
+  kind: museum
+  list_url: https://chihiro.jp/tokyo/exhibitions/
+
+# ---------------- 多摩 ----------------
+- id: fuchu
+  name: 府中市美術館
+  area: 多摩
+  kind: museum
+  list_url: https://www.city.fuchu.tokyo.jp/art/tenrankai/
+- id: hanga
+  name: 町田市立国際版画美術館
+  area: 多摩
+  kind: museum
+  list_url: https://hanga-museum.jp/exhibition/
+- id: mitaka
+  name: 三鷹市美術ギャラリー
+  area: 多摩
+  kind: museum
+  list_url: https://mitaka-sportsandculture.or.jp/gallery/
+- id: hachioji-yume
+  name: 八王子市夢美術館
+  area: 多摩
+  kind: museum
+  list_url: https://www.yumebi.com/
+- id: fuji-art
+  name: 東京富士美術館
+  area: 多摩
+  kind: museum
+  list_url: https://www.fujibi.or.jp/exhibitions/
+
+# ---------------- 神奈川 ----------------
+- id: yokohama
+  name: 横浜美術館
+  area: 神奈川
+  kind: museum
+  list_url: https://yokohama.art.museum/exhibition/
+- id: momak
+  name: 神奈川県立近代美術館
+  area: 神奈川
+  kind: museum
+  list_url: https://www.moma.pref.kanagawa.jp/exhibition/
+- id: taro
+  name: 川崎市岡本太郎美術館
+  area: 神奈川
+  kind: museum
+  list_url: https://www.taromuseum.jp/exhibition/
+- id: yokosuka
+  name: 横須賀美術館
+  area: 神奈川
+  kind: museum
+  list_url: https://www.yokosuka-moa.jp/exhibit/
+
+# ---------------- 埼玉・千葉 ----------------
+- id: momas
+  name: 埼玉県立近代美術館
+  area: 埼玉・千葉
+  kind: museum
+  list_url: https://pref.spec.ed.jp/momas/
+- id: ccma
+  name: 千葉市美術館
+  area: 埼玉・千葉
+  kind: museum
+  list_url: https://www.ccma-net.jp/exhibitions/
+
+# ---------------- 追加の小規模館 ----------------
+- id: touken
+  name: 刀剣博物館
+  area: 清澄白河・両国
+  kind: history
+  list_url: https://www.touken.or.jp/museum/
+- id: toguri
+  name: 戸栗美術館
+  area: 渋谷・表参道
+  kind: museum
+  list_url: https://www.toguri-museum.or.jp/
+
+# ---------------- 小さなギャラリーを広く拾う情報源 ----------------
+# 国立新美術館「アートコモンズ」: 全国の美術館・ギャラリーが登録する展覧会情報データベース。
+# 一覧ページの「展覧会名・会期・会場」をそのまま取り込みます（画像はなし）。
+# 会場の住所は詳細ページから調べてエリアを判定し、cache/ に記憶します。
+- id: artcommons
+  type: artcommons
+  name: アートコモンズ（国立新美術館 展覧会情報検索）
+  area: その他
+  kind: gallery
+  list_url: https://www.nact.jp/artcommons/user/search?prefectures=13
+  max_pages: 12          # 1ページ50件・開幕日の新しい順
+  max_new_venues: 40     # 1回の実行で住所を調べる新しい会場の上限

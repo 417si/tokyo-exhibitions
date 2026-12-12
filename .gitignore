@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+# 収集データ・画像・ビルド結果はリポジトリに入れない（著作権に配慮し、Pagesにだけ暗号化して配信）
+data/
+dist/
+cache/
+.DS_Store

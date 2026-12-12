@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noimageindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f3f0e8">
+<title>展覧会ポスター帖</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="lock" class="lock" hidden>
+  <form id="lock-form" class="lock-card" autocomplete="on">
+    <p class="lock-kicker">MEMBERS ONLY</p>
+    <h1 class="lock-title">展覧会ポスター帖</h1>
+    <p class="lock-lead">このページは限定公開です。<br>パスワードを入力してください。</p>
+    <input type="text" name="username" value="poster" autocomplete="username" hidden>
+    <input id="pw" type="password" name="password" placeholder="パスワード" autocomplete="current-password" required>
+    <label class="check"><input id="remember" type="checkbox" checked> この端末で記憶する</label>
+    <button type="submit" id="unlock">開く</button>
+    <p id="lock-error" class="lock-error" role="alert"></p>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <header class="site-head">
+    <div class="brand">
+      <h1>展覧会ポスター帖</h1>
+      <p class="sub">東京とその周辺の展覧会　<span id="updated"></span></p>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button data-view="grid" role="tab">ポスター</button>
+      <button data-view="cal" role="tab">カレンダー</button>
+      <button data-view="venues" role="tab">会場</button>
+    </nav>
+  </header>
+
+  <section class="toolbar" id="toolbar">
+    <div class="row">
+      <input id="q" type="search" placeholder="展覧会名・会場・作家名で検索">
+      <div class="seg" id="status">
+        <button data-v="all">すべて</button>
+        <button data-v="now">開催中</button>
+        <button data-v="ending">まもなく終了</button>
+        <button data-v="soon">近日開幕</button>
+      </div>
+      <select id="kind" aria-label="種別">
+        <option value="">すべての種別</option>
+        <option value="museum">美術館</option>
+        <option value="history">博物館・資料館</option>
+        <option value="design">デザイン・写真</option>
+        <option value="gallery">ギャラリー</option>
+      </select>
+      <select id="sort" aria-label="並び順">
+        <option value="end">終了が近い順</option>
+        <option value="start">開幕が近い順</option>
+        <option value="new">新しく始まった順</option>
+        <option value="venue">会場順</option>
+      </select>
+      <button id="fav-toggle" class="fav-toggle" aria-pressed="false">♡ 行きたい</button>
+    </div>
+    <div class="row chips" id="areas"></div>
+    <div class="row meta"><span id="count"></span><span id="venue-chip"></span></div>
+  </section>
+
+  <main id="view-grid" class="view"><div class="grid" id="grid"></div><p class="empty" id="grid-empty" hidden>条件に合う展覧会はありません。</p></main>
+
+  <main id="view-cal" class="view" hidden>
+    <div class="cal-head">
+      <button id="prev" aria-label="前の月">‹</button>
+      <h2 id="cal-title"></h2>
+      <button id="next" aria-label="次の月">›</button>
+      <button id="today-btn" class="ghost">今月</button>
+      <div class="seg" id="cal-mode">
+        <button data-v="month">月</button>
+        <button data-v="timeline">タイムライン</button>
+      </div>
+    </div>
+    <div id="cal-body"></div>
+    <aside id="day-panel" class="day-panel" hidden></aside>
+  </main>
+
+  <main id="view-venues" class="view" hidden><div id="venues"></div></main>
+
+  <footer class="site-foot">
+    <p>展覧会情報は各館の公式サイトから自動で収集しています。会期・開館日・予約の有無などは必ず公式ページでご確認ください。画像の著作権は各館・権利者に帰属します。</p>
+    <p><button id="logout" class="ghost small" hidden>この端末のパスワードを消去</button></p>
+  </footer>
+</div>
+
+<dialog id="detail" class="detail"></dialog>
+
+<script src="app.js" type="module"></script>
+</body>
+</html>
